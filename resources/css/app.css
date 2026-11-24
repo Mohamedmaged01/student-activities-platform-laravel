@@ -1,0 +1,114 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+@source '../../app/**/*.php';
+
+/* ───────────────────────────────────────────────────────────────
+   Ported verbatim from src/app/globals.css
+   ─────────────────────────────────────────────────────────────── */
+
+@theme {
+  --font-sans: 'IBM Plex Sans Arabic', sans-serif;
+  --color-primary: #0d9488;
+  --color-primary-dark: #0f766e;
+  --color-primary-light: #5eead4;
+  --color-secondary: #0284c7;
+  --color-secondary-dark: #0369a1;
+  --color-accent: #f59e0b;
+  --color-surface: #f8fafc;
+  --color-surface-alt: #f0fdfa;
+}
+
+* {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.4); }
+  50% { box-shadow: 0 0 0 10px rgba(13, 148, 136, 0); }
+}
+
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
+.animate-count-up { animation: countUp 0.8s ease-out forwards; }
+.animate-slide-in-right { animation: slideInRight 0.5s ease-out forwards; }
+.animate-pulse-glow { animation: pulse-glow 2s infinite; }
+
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+/* ───────────────────────────────────────────────────────────────
+   Laravel port helpers
+   ─────────────────────────────────────────────────────────────── */
+
+[x-cloak] { display: none !important; }
+
+/*
+ * Hover motion that replaces framer-motion `whileHover`.
+ * Framer applied the component's `transition` (duration + delay, easeInOut tween) to hover too,
+ * so each element sets --hover-duration / --hover-delay inline.
+ */
+.motion-hover {
+  /* `all` keeps Tailwind's default 150ms transition for colors/shadows; translate & scale follow framer's timing. */
+  transition:
+    all 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    translate var(--hover-duration, 0.3s) cubic-bezier(0.42, 0, 0.58, 1) var(--hover-delay, 0s),
+    scale var(--hover-duration, 0.3s) cubic-bezier(0.42, 0, 0.58, 1) var(--hover-delay, 0s);
+}
+.motion-hover-lift:hover { translate: 0 -8px; }
+.motion-hover-lift-scale:hover { translate: 0 -8px; scale: 1.03; }
+.motion-hover-nudge:hover { translate: -5px 0; scale: 1.02; }
+
+/* AnimatePresence fade/slide/scale (scroll-to-top button, assistant panel) used with x-transition. */
+.pop-active {
+  transition:
+    opacity var(--pop-duration, 0.2s) cubic-bezier(0.42, 0, 0.58, 1),
+    translate var(--pop-duration, 0.2s) cubic-bezier(0.42, 0, 0.58, 1),
+    scale var(--pop-duration, 0.2s) cubic-bezier(0.42, 0, 0.58, 1) !important;
+}
+.pop-hidden { opacity: 0; translate: 0 20px; scale: var(--pop-scale, 0.85); }
+
+/* FeatureHighlights icon: whileHover { rotate: 8, scale: 1.08 } with a spring (stiffness 260, damping 18). */
+.motion-hover-spin {
+  transition: rotate 0.5s cubic-bezier(0.34, 1.4, 0.64, 1), scale 0.5s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.5s, background-color 0.5s, color 0.5s;
+}
+.motion-hover-spin:hover { rotate: 8deg; scale: 1.08; }
