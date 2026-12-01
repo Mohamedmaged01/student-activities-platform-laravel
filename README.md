@@ -5,15 +5,15 @@ JSON API keep the same URLs, markup, Tailwind classes and response shapes as the
 
 ## Requirements
 
-- PHP 8.2+ with `pdo_pgsql` (or `pdo_sqlite` for a quick local run), `intl`, `mbstring`
-- Composer, Node 20+
-- PostgreSQL (same engine as the original) — or SQLite for local development
+- PHP 8.2+ with `pdo_mysql` (or `pdo_pgsql` / `pdo_sqlite`), `intl`, `mbstring`
+- Composer; Node 20+ only if you change the front end (the built assets in `public/build` are committed)
+- MySQL/MariaDB, PostgreSQL or SQLite
 
 ## Setup
 
 ```bash
 composer install
-cp .env.example .env          # PostgreSQL by default; switch DB_CONNECTION=sqlite for a quick local run
+cp .env.example .env          # MySQL by default; DB_CONNECTION=pgsql or sqlite also work
 php artisan key:generate
 php artisan migrate --seed    # creates every table from src/db/schema.ts + demo data
 npm install
@@ -25,6 +25,19 @@ Copy the original `public/images` assets (`hero-bg.jpg`, `news-*.jpg`, `library-
 into `public/images/` — they were not part of the Next.js source folder.
 
 Demo logins are the same as before (shown on `/ar/login`), e.g. `admin@platform.edu.sa` / `admin123`.
+
+## Deploying on Plesk (Windows / IIS)
+
+1. Plesk → **Databases** → *Add Database* (MySQL). Note the database name, user and password.
+2. Plesk → **Laravel** → *Install Application* → pick the domain → *Remote Git repository* →
+   `https://github.com/Mohamedmaged01/student-activities-platform-laravel.git`, branch `main`.
+   The toolkit runs `composer install` and points the document root at `public/`.
+3. Edit `.env` in the toolkit or in Files (if it is missing, copy `.env.example` to `.env`): `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://your-domain`,
+   and `DB_CONNECTION=mysql`, `DB_HOST=localhost`, `DB_PORT=3306`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` from step 1.
+4. In the toolkit's **Artisan** tab: `key:generate` (only if `APP_KEY` is empty), then `migrate --seed --force`.
+
+`public/web.config` provides the IIS URL rewriting. The front end sends PUT/DELETE requests as POST with an
+`X-HTTP-Method-Override` header, because IIS often blocks those verbs before PHP sees them.
 
 ## How the original maps to Laravel
 

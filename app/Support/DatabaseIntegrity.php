@@ -23,8 +23,8 @@ class DatabaseIntegrity
 
     public static function report(): array
     {
-        $existing = collect(Schema::getTables())
-            ->filter(fn ($t) => in_array($t['schema'] ?? null, [null, 'public', 'main'], true))
+        // Current schema: "public" on PostgreSQL, the database name on MySQL/MariaDB, "main" on SQLite.
+        $existing = collect(Schema::getTables(Schema::getCurrentSchemaName()))
             ->pluck('name')
             ->sort()
             ->values()

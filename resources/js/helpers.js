@@ -18,6 +18,13 @@ export function installCsrfFetch() {
             headers.set('X-Requested-With', 'XMLHttpRequest');
             if (!headers.has('Accept')) headers.set('Accept', 'application/json');
             init = { ...init, headers };
+
+            // IIS (Plesk for Windows) often rejects PUT/PATCH/DELETE before PHP runs.
+            // Send them as POST; Laravel restores the real verb from this header, so routes are unchanged.
+            if (['PUT', 'PATCH', 'DELETE'].includes(method)) {
+                headers.set('X-HTTP-Method-Override', method);
+                init.method = 'POST';
+            }
         }
 
         return nativeFetch(input, init);
