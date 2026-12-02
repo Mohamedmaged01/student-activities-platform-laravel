@@ -5,7 +5,7 @@ JSON API keep the same URLs, markup, Tailwind classes and response shapes as the
 
 ## Requirements
 
-- PHP 8.2+ with `pdo_mysql` (or `pdo_pgsql` / `pdo_sqlite`), `intl`, `mbstring`
+- PHP 8.2+ with `pdo_mysql` (or `pdo_pgsql` / `pdo_sqlite`) and `mbstring` (`intl` is not needed)
 - Composer; Node 20+ only if you change the front end (the built assets in `public/build` are committed)
 - MySQL/MariaDB, PostgreSQL or SQLite
 

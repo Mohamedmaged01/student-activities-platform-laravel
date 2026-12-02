@@ -3,24 +3,30 @@
 namespace App\Support;
 
 use Carbon\CarbonImmutable;
-use IntlDateFormatter;
 
 /**
  * Formatting helpers that reproduce the JavaScript output of the original app
  * (Date#toLocaleDateString / Date#toLocaleString with "ar-SA" / "en-US", JSON.stringify, etc.).
+ *
+ * Written in plain PHP so the app does not need the intl extension (often missing on Plesk for Windows).
+ * Output matches what browsers render: Gregorian calendar, plus Arabic-Indic digits and RLM marks for "ar-SA".
  */
 class Fmt
 {
-    /**
-     * ICU patterns matching what modern browsers render for the "yMd" and "jms" skeletons
-     * (Gregorian calendar, Arabic-Indic digits and RLM marks for "ar-SA").
-     */
-    private const PATTERNS = [
-        'ar' => ['yMd' => "d\u{200F}/M\u{200F}/y", 'jms' => 'h:mm:ss a'],
-        'en' => ['yMd' => 'M/d/y', 'jms' => 'h:mm:ss a'],
+    private const ARABIC_DIGITS = [
+        '0' => '٠', '1' => '١', '2' => '٢', '3' => '٣', '4' => '٤',
+        '5' => '٥', '6' => '٦', '7' => '٧', '8' => '٨', '9' => '٩',
     ];
 
-    private static array $formatters = [];
+    private const DAY_PERIODS = ['ar' => ['ص', 'م'], 'en' => ['AM', 'PM']];
+
+    /** English names used by String(new Date()) for the time zones this app is likely to run in. */
+    private const TIMEZONE_NAMES = [
+        'UTC' => 'Coordinated Universal Time',
+        'Asia/Riyadh' => 'Arabian Standard Time',
+        'Africa/Cairo' => 'Eastern European Standard Time',
+        'Asia/Dubai' => 'Gulf Standard Time',
+    ];
 
     /** Equivalent of `new Date(value).toLocaleDateString(lang === "ar" ? "ar-SA" : "en-US")`. */
     public static function date(mixed $value, string $lang): string
@@ -45,20 +51,19 @@ class Fmt
         }
 
         $lang = $lang === 'ar' ? 'ar' : 'en';
-        $key = $lang.'|'.$skeleton;
+        $date = self::toCarbon($value)->setTimezone(config('app.timezone'));
 
-        if (! isset(self::$formatters[$key])) {
-            self::$formatters[$key] = new IntlDateFormatter(
-                $lang === 'ar' ? 'ar_SA' : 'en_US',
-                IntlDateFormatter::NONE,
-                IntlDateFormatter::NONE,
-                config('app.timezone'),
-                IntlDateFormatter::GREGORIAN,
-                self::PATTERNS[$lang][$skeleton],
-            );
+        if ($skeleton === 'yMd') {
+            // ICU "d‏/M‏/y" for ar-SA, "M/d/y" for en-US.
+            $text = $lang === 'ar'
+                ? $date->format('j')."\u{200F}/".$date->format('n')."\u{200F}/".$date->format('Y')
+                : $date->format('n/j/Y');
+        } else {
+            // ICU "h:mm:ss a".
+            $text = $date->format('g:i:s').' '.self::DAY_PERIODS[$lang][$date->hour < 12 ? 0 : 1];
         }
 
-        return (string) self::$formatters[$key]->format(self::toCarbon($value)->getTimestamp());
+        return $lang === 'ar' ? strtr($text, self::ARABIC_DIGITS) : $text;
     }
 
     public static function toCarbon(mixed $value): CarbonImmutable
@@ -84,8 +89,11 @@ class Fmt
     public static function jsDateString(mixed $value): string
     {
         $date = self::toCarbon($value)->setTimezone(config('app.timezone'));
-        $tzName = \IntlTimeZone::createTimeZone($date->getTimezone()->getName())
-            ->getDisplayName(false, \IntlTimeZone::DISPLAY_LONG, 'en_US');
+        $zone = $date->getTimezone()->getName();
+        $tzName = self::TIMEZONE_NAMES[$zone]
+            ?? (class_exists(\IntlTimeZone::class)
+                ? \IntlTimeZone::createTimeZone($zone)->getDisplayName(false, \IntlTimeZone::DISPLAY_LONG, 'en_US')
+                : $date->format('T'));
 
         return $date->format('D M d Y H:i:s \G\M\TO').' ('.$tzName.')';
     }
